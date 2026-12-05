@@ -23,7 +23,75 @@ The easiest way to get a working Rust toolchain is the included **dev container*
 2. Clone this repository and open it in VS Code.
 3. Choose **"Reopen in Container"** when prompted.
 
-You can also install Rust locally with [rustup](https://rustup.rs/).
+You can also install Rust locally instead: see
+[Installing Rust locally](#installing-rust-locally).
+
+## New to Rust?
+
+You don't need to know Rust before starting here, but it helps to have a few
+resources at hand. All of these are free and maintained by the Rust project:
+
+- **[rust-lang.org](https://www.rust-lang.org/)** is the official site. Its
+  [Learn](https://www.rust-lang.org/learn) page collects the resources below.
+- **[The Rust Programming Language](https://doc.rust-lang.org/book/)**, usually
+  just called *"the book"*, teaches the language from the ground up, with small
+  projects along the way. Chapters 1–8 cover most of what the first few days need;
+  chapters 4 (ownership) and 8 (collections) are worth reading early.
+- **[Rust by Example](https://doc.rust-lang.org/rust-by-example/)** covers the same
+  ground with more code and less prose, if you prefer learning that way.
+- **[The standard library docs](https://doc.rust-lang.org/std/)** are where you'll
+  look things up while solving puzzles (try searching for `str::lines` or
+  `Iterator::sum`).
+
+With Rust installed you also have offline copies: `rustup doc --book` and
+`rustup doc --std`.
+
+### Installing Rust locally
+
+If you're not using the dev container, install Rust with
+[rustup](https://rustup.rs/), the official installer. On macOS and Linux:
+
+```sh
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+On Windows, download and run `rustup-init.exe` from [rustup.rs](https://rustup.rs/).
+Then check that it works:
+
+```sh
+rustc --version
+cargo --version
+```
+
+rustup installs `rustc` (the compiler), `cargo` (the build tool and package
+manager), `rustfmt` and `clippy`. Run `rustup update` now and then to get the
+latest stable release. On Linux you also need a C linker such as `gcc`, and on
+macOS the Xcode command line tools (`xcode-select --install`).
+
+For editing, [VS Code](https://code.visualstudio.com/) with the
+[rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+extension is a good default. Any editor that supports rust-analyzer works.
+
+### Exploring on your own: Rustlings
+
+[Rustlings](https://rustlings.rust-lang.org/)
+([GitHub](https://github.com/rust-lang/rustlings)) is a set of small exercises
+that get you reading and writing Rust in your own editor. Each exercise is a file
+that doesn't compile or whose tests fail, and your job is to fix it. It follows
+the book's chapters, so it pairs well with reading the book alongside.
+
+```sh
+cargo install rustlings   # install the rustlings command
+rustlings init            # creates a rustlings/ folder in the current directory
+cd rustlings
+rustlings                 # start; it watches your files as you edit them
+```
+
+Run `rustlings init` **outside** this repository (for example in your home
+folder), so the exercises become their own project instead of a folder inside
+this one. If you use the dev container, note that anything installed with
+`cargo install` disappears when the container is rebuilt, so Rustlings is
+usually easier to run with a local Rust install.
 
 ## Project layout
 
