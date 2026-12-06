@@ -10,10 +10,8 @@ puzzle.
 - **The placeholder test passes.** It started out as `assert_eq!(true, false)`,
   which failed on purpose as a reminder, but was changed to
   `assert_eq!(true, true)` so anyone cloning the repo can run `cargo test` and see
-  it go green. It doesn't test anything yet; it'll be replaced with the puzzle's
-  example once part 1 is written.
-- **`use super::*;` is unused** in the test module, so the compiler warns about
-  it. It becomes useful once the tests call functions from the parent module.
+  it go green. It doesn't test anything yet; it'll be replaced with real tests
+  once part 1 is written.
 - **A temporary `src/main.rs`** was used to try out `cargo run` and `cargo test`
   before adding the first day, and has been removed again. `src/bin/day01.rs` is
   now the only target, which matches the agreed layout. `src/lib.rs` will be added

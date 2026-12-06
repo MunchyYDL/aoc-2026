@@ -123,18 +123,31 @@ Each day is a separate binary in `src/bin/`, and code shared between days lives 
 
    Add `--release` for days where performance matters.
 
-3. Run the tests (built from the puzzle's examples):
+3. Run the tests (small examples written by hand for each day):
 
    ```sh
    cargo test --bin day01   # one day
    cargo test               # everything
    ```
 
+### Puzzle text stays on the AoC site
+
+Each day's file links to its puzzle instead of copying it, with an inner doc
+comment (`//!`) at the very top. It documents the file itself:
+
+```rust
+//! Day 1: <puzzle title>
+//! https://adventofcode.com/2026/day/1
+```
+
+The day numbers in the table below link to the puzzles as well. Notes in this repo
+describe the *approach* and the Rust it uses, not the puzzle itself.
+
 ## Progress
 
 | Day | Part 1 | Part 2 | Rust topics |
 |-----|:------:|:------:|-------------|
-| 01  |        |        |             |
+| [01](https://adventofcode.com/2026/day/1) |   ⭐   |        | iterators (`lines`, `map`, `collect`, `product`), `HashMap` entry API, `sort_by_key` with `Reverse`, unit tests |
 
 ## Development journal
 
