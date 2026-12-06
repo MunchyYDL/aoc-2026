@@ -143,6 +143,39 @@ comment (`//!`) at the very top. It documents the file itself:
 The day numbers in the table below link to the puzzles as well. Notes in this repo
 describe the *approach* and the Rust it uses, not the puzzle itself.
 
+## Code style
+
+Run `cargo fmt` to format the code with
+[rustfmt](https://github.com/rust-lang/rustfmt), and `cargo clippy` for lint
+suggestions. rustfmt keeps code within 100 columns, but on stable Rust it
+**doesn't wrap comments**, so comments follow a few conventions:
+
+- **Wrap comments at 80 columns.** The dev container shows rulers at 80 and 100,
+  and includes the [Rewrap Revived](https://marketplace.visualstudio.com/items?itemName=dnut.rewrap-revived)
+  extension: put the cursor in a comment and press `Alt+Q` to re-flow it to 80
+  columns (press it again to cycle to 100).
+- **The first line of a `///` doc comment is one short sentence** that makes sense
+  on its own, since rust-analyzer and `cargo doc` show it in hovers and lists. Put
+  details after a blank `///` line.
+- **Keep commented-out code apart from prose.** Rewrap treats adjacent comment
+  lines as one paragraph, so separate them with an empty `//` line, or it will
+  merge the code into the sentence above.
+- **Keep longer explanations out of the code.** Use the `//!` comment at the top
+  of the file, or the [journal](docs/journal/).
+
+```rust
+/// Parses the puzzle input into one number per line.
+///
+/// Lines are trimmed and blank lines are skipped. Panics with the line
+/// number if a line isn't a valid number.
+fn parse_input(input: &str) -> Vec<i32> {
+```
+
+> rustfmt has options for wrapping comments (`wrap_comments` and
+> `comment_width`), but they're still unstable and only work with a nightly
+> toolchain. Once they're stabilized, a `rustfmt.toml` with `wrap_comments = true`
+> can replace the manual `Alt+Q`.
+
 ## Progress
 
 | Day | Part 1 | Part 2 | Rust topics |

@@ -21,10 +21,26 @@
 	// "forwardPorts": [],
 
 	// Use 'postCreateCommand' to run commands after the container is created.
-	"postCreateCommand": "curl -LsSf https://get.nexte.st/install.sh | sh" // Install cargo-nextest - a better test runner for Rust. More info: https://nexte.st/
+	"postCreateCommand": "curl -LsSf https://get.nexte.st/install.sh | sh", // Install cargo-nextest - a better test runner for Rust. More info: https://nexte.st/
 
 	// Configure tool-specific properties.
-	// "customizations": {},
+	// The base image already sets up rust-analyzer, CodeLLDB and Even Better TOML;
+	// these are merged with what's listed here.
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				// Rewrap: Alt+Q re-flows the comment under the cursor to the wrapping column.
+				"dnut.rewrap-revived"
+			],
+			"settings": {
+				"[rust]": {
+					// Guides at 80 (comments) and 100 (rustfmt's max_width for code).
+					// Rewrap wraps to the first ruler; pressing Alt+Q again cycles to the next.
+					"editor.rulers": [80, 100]
+				}
+			}
+		}
+	}
 
 	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
 	// "remoteUser": "root"
