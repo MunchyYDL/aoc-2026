@@ -54,3 +54,14 @@ The comments in `day01.rs` were re-flowed to 80 columns. Things learned:
 - **Doc comment summaries read best as full sentences** ending with a period,
   describing what the item does ("Reads the input and prints the answer to each
   part."), since that line is what hovers and `cargo doc` show.
+
+## Later additions to the dev container settings (2026-12-13)
+
+Two more settings for Rust files under `customizations.vscode.settings["[rust]"]`:
+
+- `"editor.formatOnSave": true` runs rustfmt (through rust-analyzer) every time a
+  file is saved, so `cargo fmt` rarely finds anything to change.
+- `"editor.inlayHints.enabled": "offUnlessPressed"` hides rust-analyzer's inline
+  type hints unless you hold `Ctrl+Alt` (`Ctrl+Option` on a Mac). The hints are
+  useful when learning, but make short code look busy; this way they're one key
+  press away.

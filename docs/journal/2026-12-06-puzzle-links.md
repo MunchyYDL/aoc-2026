@@ -20,7 +20,7 @@ contain only our own work.
 
   ```rust
   //! Day 1: <puzzle title>
-  //! https://adventofcode.com/2026/day/1
+  //! <https://adventofcode.com/2026/day/1>
   ```
 
   `//!` is an *inner* doc comment: it documents the item it's inside (here the

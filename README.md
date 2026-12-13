@@ -137,7 +137,7 @@ comment (`//!`) at the very top. It documents the file itself:
 
 ```rust
 //! Day 1: <puzzle title>
-//! https://adventofcode.com/2026/day/1
+//! <https://adventofcode.com/2026/day/1>
 ```
 
 The day numbers in the table below link to the puzzles as well. Notes in this repo
@@ -147,7 +147,8 @@ describe the *approach* and the Rust it uses, not the puzzle itself.
 
 Run `cargo fmt` to format the code with
 [rustfmt](https://github.com/rust-lang/rustfmt), and `cargo clippy` for lint
-suggestions. rustfmt keeps code within 100 columns, but on stable Rust it
+suggestions. In the dev container, Rust files are also formatted automatically
+when you save them. rustfmt keeps code within 100 columns, but on stable Rust it
 **doesn't wrap comments**, so comments follow a few conventions:
 
 - **Wrap comments at 80 columns.** The dev container shows rulers at 80 and 100,
@@ -180,7 +181,7 @@ fn parse_input(input: &str) -> Vec<i32> {
 
 | Day | Part 1 | Part 2 | Rust topics |
 |-----|:------:|:------:|-------------|
-| [01](https://adventofcode.com/2026/day/1) |   ⭐   |        | iterators (`lines`, `map`, `collect`, `product`), `HashMap` entry API, `sort_by_key` with `Reverse`, unit tests |
+| [01](https://adventofcode.com/2026/day/1) |   ⭐   |   ⭐   | iterators (`lines`, `map`, `collect`, `product`), `HashMap` entry API, `sort_by_key` with `Reverse`, sorting in both directions, unit tests |
 
 ## Development journal
 

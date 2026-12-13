@@ -21,7 +21,8 @@
 	// "forwardPorts": [],
 
 	// Use 'postCreateCommand' to run commands after the container is created.
-	"postCreateCommand": "curl -LsSf https://get.nexte.st/install.sh | sh", // Install cargo-nextest - a better test runner for Rust. More info: https://nexte.st/
+	// Install cargo-nextest - a better test runner for Rust. More info: https://nexte.st/
+	"postCreateCommand": "curl -LsSf https://get.nexte.st/install.sh | sh",
 
 	// Configure tool-specific properties.
 	// The base image already sets up rust-analyzer, CodeLLDB and Even Better TOML;
@@ -34,6 +35,10 @@
 			],
 			"settings": {
 				"[rust]": {
+					// Make sure that rustfmt is called when saving
+					"editor.formatOnSave": true,
+					// Disable inlay hints unless Ctrl+Alt (Ctrl+Option on a Mac) is pressed
+					"editor.inlayHints.enabled": "offUnlessPressed",
 					// Guides at 80 (comments) and 100 (rustfmt's max_width for code).
 					// Rewrap wraps to the first ruler; pressing Alt+Q again cycles to the next.
 					"editor.rulers": [80, 100]
