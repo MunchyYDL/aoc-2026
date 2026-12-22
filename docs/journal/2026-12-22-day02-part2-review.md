@@ -223,3 +223,20 @@ done in small steps after it.
 
    That finishes the list from the part 2 review. Only the optional step is
    left: a generic `count_frequencies` in `src/lib.rs`, shared by days 1 and 2.
+
+## Day titles in the output
+
+Each day's `main` now starts by printing `Day NN - <title>` with an underline of
+`=` the same length, before the input is read, so an input error also appears
+under the right day. The title is written twice per file (in the `//!` comment
+and in `main`), since doc comments aren't available at runtime. A shared
+`print_title` helper can come with `src/lib.rs` later. All tests pass for both
+days, and `cargo fmt` and Clippy are clean.
+
+Decided: two-digit day numbers everywhere, matching the file names and the
+README's Progress table. The `//!` headers now say `Day 01:` and `Day 02:`, and
+the README's example says `//! Day 01: <puzzle title>`. Claude made the
+`day02.rs` header and README changes on request.
+
+Tip: `"=".repeat(title.len())` would keep the underline in sync with the title,
+but only if the title is in a variable. For two days, typing it is fine.

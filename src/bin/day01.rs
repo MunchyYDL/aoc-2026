@@ -1,4 +1,4 @@
-//! Day 1: Dusty Shed
+//! Day 01: Dusty Shed
 //! <https://adventofcode.com/2026/day/1>
 
 use std::{collections::HashMap, fs};
@@ -8,6 +8,9 @@ use std::{collections::HashMap, fs};
 /// Two separate parts to be solved from the same input. The input is read from
 /// a file, and the output is printed to the console.
 fn main() {
+    println!("Day 01 - Dusty Shed");
+    println!("===================");
+
     let input = fs::read_to_string("inputs/day01.txt").unwrap();
     let numbers = parse_input(&input);
 

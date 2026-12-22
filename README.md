@@ -136,7 +136,7 @@ Each day's file links to its puzzle instead of copying it, with an inner doc
 comment (`//!`) at the very top. It documents the file itself:
 
 ```rust
-//! Day 1: <puzzle title>
+//! Day 01: <puzzle title>
 //! <https://adventofcode.com/2026/day/1>
 ```
 

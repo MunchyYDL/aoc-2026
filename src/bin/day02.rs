@@ -1,4 +1,4 @@
-//! Day 2: Fulminating Farmland
+//! Day 02: Fulminating Farmland
 //! <https://adventofcode.com/2026/day/2>
 
 use std::{collections::HashMap, error::Error, fs, iter};
@@ -10,6 +10,9 @@ use std::{collections::HashMap, error::Error, fs, iter};
 const PATTERN: &str = "roygbv";
 
 fn main() -> Result<(), Box<dyn Error>> {
+    println!("Day 02 - Fulminating Farmland");
+    println!("=============================");
+
     let input = fs::read_to_string("inputs/day02.txt")?;
     let program = input.trim();
 
