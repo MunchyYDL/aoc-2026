@@ -205,3 +205,21 @@ done in small steps after it.
    Both doc comments fixed: `get_optimal_order` describes the order it builds,
    and `count_frequencies` starts with one short sentence. Tests, `cargo fmt`
    and pedantic Clippy are all clean. Ready to commit.
+
+   Committed as `b9948de` ("Tidy up rearrange and doc comments").
+
+4. **Test messages and comments.** Each `assert_eq!` in the table-driven test
+   has a message naming the function and the program (`"rearrange {program:?}"`).
+   The `HashMap` comment now says what `==` actually compares: the same keys with
+   equal values, in any order. 12 tests pass, and `cargo fmt` and pedantic Clippy
+   are clean. To see the message in action, Claude changed one expected value on
+   a copy, and the failure then reads:
+
+   ```
+   assertion `left == right` failed: rearrange "cbcb"
+     left: Ok("ccbb")
+    right: Ok("cbbb")
+   ```
+
+   That finishes the list from the part 2 review. Only the optional step is
+   left: a generic `count_frequencies` in `src/lib.rs`, shared by days 1 and 2.

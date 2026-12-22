@@ -230,9 +230,17 @@ mod test {
         ];
 
         for (program, distance, rearranged, rearranged_distance) in cases {
-            assert_eq!(traverse(ABC, program), Ok(distance));
-            assert_eq!(rearrange(ABC, program).as_deref(), Ok(rearranged));
-            assert_eq!(traverse(ABC, rearranged), Ok(rearranged_distance));
+            assert_eq!(traverse(ABC, program), Ok(distance), "traverse {program:?}");
+            assert_eq!(
+                rearrange(ABC, program).as_deref(),
+                Ok(rearranged),
+                "rearrange {program:?}"
+            );
+            assert_eq!(
+                traverse(ABC, rearranged),
+                Ok(rearranged_distance),
+                "traverse {rearranged:?}"
+            );
         }
     }
 
@@ -247,8 +255,8 @@ mod test {
         let program = "abacaba";
         let frequencies = count_frequencies(program);
 
-        // Rust uses value semantics when comparing objects, so the order of
-        // each item in the HashMap doesn't matter.
+        // `==` on two `HashMap`s checks that they have the same keys with equal
+        // values, so the order of the items doesn't matter.
         assert_eq!(frequencies, HashMap::from([('a', 4), ('b', 2), ('c', 1)]));
     }
 }
