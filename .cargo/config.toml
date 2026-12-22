@@ -1,0 +1,21 @@
+# Cargo settings for this project.
+# See https://doc.rust-lang.org/cargo/reference/config.html
+
+# Shorter commands for running one day. Whatever you type after an alias is
+# added to the end, so `--bin` has to come last, right before the day's name:
+#   cargo rd day02            -> cargo run --quiet --bin day02
+#   cargo td day02 optimal    -> cargo test --bin day02 optimal
+[alias]
+# Run a day. --quiet hides Cargo's own "Compiling..." lines; compiler errors
+# and warnings are still shown.
+run-day = "run --quiet --bin"
+rd = "run-day"
+
+# Run a day's tests. No --quiet here: for tests it would replace the list of
+# test names with one dot per test.
+test-day = "test --bin"
+td = "test-day"
+
+# Run a day's tests with nextest.
+nextest-day = "nextest run --bin"
+ntd = "nextest-day"

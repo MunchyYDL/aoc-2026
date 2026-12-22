@@ -98,6 +98,8 @@ usually easier to run with a local Rust install.
 ```
 aoc-2026/
 ├── Cargo.toml
+├── .cargo/
+│   └── config.toml     # command aliases (cargo rd / cargo td)
 ├── src/
 │   ├── lib.rs          # shared helpers (e.g. reading inputs)
 │   └── bin/
@@ -129,6 +131,36 @@ Each day is a separate binary in `src/bin/`, and code shared between days lives 
    cargo test --bin day01   # one day
    cargo test               # everything
    ```
+
+### Shorter commands
+
+The repo defines a few [Cargo aliases](https://doc.rust-lang.org/cargo/reference/config.html#alias)
+in `.cargo/config.toml`, so you don't have to type the full commands. They work
+anywhere Cargo does, with nothing extra to install:
+
+| Alias | Same as | Example |
+|-------|---------|---------|
+| `cargo run-day`, `cargo rd` | `cargo run --quiet --bin` | `cargo rd day02` |
+| `cargo test-day`, `cargo td` | `cargo test --bin` | `cargo td day02` |
+| `cargo nextest-day`, `cargo ntd` | `cargo nextest run --bin` | `cargo ntd day02` |
+
+Anything after the day's name is passed on as usual:
+
+```sh
+cargo rd day02 --release            # optimized build
+cargo td day02 optimal              # only tests whose names contain "optimal"
+cargo td day02 -- --nocapture       # also show println! output from tests
+```
+
+`--quiet` hides Cargo's own *Compiling…/Running…* lines, so you only see the
+day's output. Compiler errors and warnings are still shown.
+
+The `ntd` aliases use [cargo-nextest](https://nexte.st/), a test runner with
+tidier output (one line per test, with timings, and a summary). The dev
+container installs it. With a local Rust install, install it first (see
+[nexte.st](https://nexte.st/)), or `cargo ntd` fails with
+`no such command: nextest`. Nextest doesn't run doc tests, and to see `println!`
+output it takes `--no-capture` (no `--` needed): `cargo ntd day02 --no-capture`.
 
 ### Puzzle text stays on the AoC site
 
