@@ -133,3 +133,52 @@ done in small steps after it.
    `let_and_return`. One tip: writing ``See [`validate`].`` instead of
    `See validate` makes it an *intra-doc link*, which rust-analyzer and
    `cargo doc` turn into a clickable link to the function.
+
+   Committed as `98cafda` ("Validate input in day 2 part 2").
+
+2. **`get_optimal_order` without byte slicing.** The one-liner Claude suggested
+   in the review, `pattern.chars().take(1).chain(pattern.chars().skip(1).rev())`,
+   doesn't compile, and Claude hadn't tried it before suggesting it:
+
+   ```
+   error[E0277]: the trait bound `Chars<'_>: ExactSizeIterator` is not satisfied
+     = note: required for `Skip<Chars<'_>>` to implement `DoubleEndedIterator`
+   ```
+
+   Why: `rev()` needs an iterator that can be read from the back
+   (`DoubleEndedIterator`). `Chars` can do that, but `Skip` only can if it also
+   knows its exact length (`ExactSizeIterator`), so it knows where the skipped
+   part ends when coming from the back. `Chars` can't know its length without
+   walking the string, since UTF-8 characters are 1 to 4 bytes long.
+
+   The interim version collected into three `String`s (`first`, `rest`,
+   `reversed`). For six characters the cost doesn't matter, but it's harder to
+   read than it needs to be. Working version, checked with `""`, `"a"`, `"abc"`,
+   the real pattern and a non-ASCII string:
+
+   ```rust
+   let mut chars = pattern.chars();
+   let first = chars.next();
+   first.into_iter().chain(chars.rev()).collect()
+   ```
+
+   `next()` takes the first character off the front, and `rev()` reads what's
+   left from the back. Both work on the same `Chars`, which is a
+   `DoubleEndedIterator`, so no `skip` is needed. `Option` is an iterator of
+   zero or one items, so `first.into_iter()` handles the empty pattern without
+   an `if`, and the result is just `""`.
+
+   Done: `get_optimal_order` uses the `next()` + `rev()` version, with comments.
+   12 tests pass, `cargo fmt --check` is clean, and Clippy (pedantic too) has
+   nothing left to report, now that `let_and_return` is gone with the old code.
+   Suggested for the same commit, since it tests this function: replace the
+   `find_optimal_order` test with `get_optimal_order(ABC) == "acb"` and
+   `get_optimal_order("") == ""`. Typo in a comment: `fhe` → `the`.
+
+   Final check before committing: the `find_optimal_order` test was replaced by
+   `optimal_order` (`ABC` and the empty pattern), and the comment above the
+   table-driven test now mentions a caveat. 12 tests pass, and `cargo fmt` and
+   pedantic Clippy are clean. On the caveat's wording: "tested in order" is true,
+   but the drawback is what follows from it. The first failing case stops the
+   test, so later cases don't run, and the failure doesn't say which case it
+   was until the asserts get a message.

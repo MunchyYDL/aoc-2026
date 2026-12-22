@@ -131,9 +131,11 @@ fn rearrange(pattern: &str, program: &str) -> Result<String, String> {
 /// distance is between two identical chars. So we can just reverse the whole
 /// pattern and put the last char first, as we start on that.
 fn get_optimal_order(pattern: &str) -> String {
-    let reversed: String = pattern.chars().rev().collect();
-    let optimal_order = [&pattern[0..1], &reversed[0..pattern.len() - 1]].concat();
-    optimal_order
+    let mut chars = pattern.chars();
+    // Take the first character (consumes it)
+    let first = chars.next();
+    // Combine first with the rest of the chars in reverse
+    first.into_iter().chain(chars.rev()).collect()
 }
 
 /// Finds the frequencies of the chars in the input and returns a `HashMap`
@@ -217,7 +219,8 @@ mod test {
     // standard #[test].
     //
     // Here I opted for the `simpler` way, which doesn't require any extra
-    // crates to be added to the project.
+    // crates to be added to the project. The downside is that the first failing
+    // case stops the test, so the cases after it don't run.
     #[test]
     fn rearrange_program() {
         // (program, distance, rearranged, rearranged distance), using the
@@ -238,14 +241,9 @@ mod test {
     }
 
     #[test]
-    fn find_optimal_order() {
-        let pattern = PATTERN;
-        let reversed: String = pattern.chars().rev().collect();
-        let optimal_order = get_optimal_order(pattern);
-
-        assert_eq!(pattern, "roygbv");
-        assert_eq!(reversed, "vbgyor");
-        assert_eq!(optimal_order, "rvbgyo");
+    fn optimal_order() {
+        assert_eq!(get_optimal_order(ABC), "acb");
+        assert_eq!(get_optimal_order(""), "");
     }
 
     #[test]
