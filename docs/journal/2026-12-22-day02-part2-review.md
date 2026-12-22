@@ -182,3 +182,26 @@ done in small steps after it.
    but the drawback is what follows from it. The first failing case stops the
    test, so later cases don't run, and the failure doesn't say which case it
    was until the asserts get a message.
+
+   Committed as `1c3e590` ("Use iterators in get_optimal_order").
+
+3. **Tidying `rearrange` and the doc comments.** The loop variable is now
+   `waypoint` instead of `char`, and `rearranged.extend(iter::repeat_n(waypoint,
+   *amount))` replaces building a `String` per character with `str::repeat`.
+   `use std::iter` follows the book's "import the module" style, like `fs`.
+   `get_optimal_order`'s doc comment is now a single sentence ending in a full
+   stop. The longer explanation, with the ambiguous "put the last char first",
+   was removed. 12 tests pass, and `cargo fmt` and pedantic Clippy are clean.
+
+   Review notes:
+   - With the explanation gone, nothing says what the order *looks like*. One
+     line describing the code (not the puzzle) would help, e.g. "The starting
+     waypoint comes first, followed by the rest of the pattern in reverse."
+   - `count_frequencies`'s first line runs over two lines and has no full stop.
+     The README asks for one short sentence: for example "Counts how many times
+     each character appears in `program`." Also "except from" → "except for",
+     and `day01.rs` in backticks.
+
+   Both doc comments fixed: `get_optimal_order` describes the order it builds,
+   and `count_frequencies` starts with one short sentence. Tests, `cargo fmt`
+   and pedantic Clippy are all clean. Ready to commit.

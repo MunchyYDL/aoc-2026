@@ -1,7 +1,7 @@
 //! Day 2: Fulminating Farmland
 //! <https://adventofcode.com/2026/day/2>
 
-use std::{collections::HashMap, error::Error, fs};
+use std::{collections::HashMap, error::Error, fs, iter};
 
 /// The repeating waypoint pattern from the puzzle description.
 ///
@@ -113,10 +113,9 @@ fn rearrange(pattern: &str, program: &str) -> Result<String, String> {
     // Create the string with same length as program
     let mut rearranged = String::with_capacity(program.len());
 
-    for char in optimal_order.chars() {
-        if let Some(amount) = frequencies.get(&char) {
-            let repeated = str::repeat(&char.to_string(), *amount);
-            rearranged.push_str(&repeated);
+    for waypoint in optimal_order.chars() {
+        if let Some(amount) = frequencies.get(&waypoint) {
+            rearranged.extend(iter::repeat_n(waypoint, *amount));
         }
     }
 
@@ -124,12 +123,10 @@ fn rearrange(pattern: &str, program: &str) -> Result<String, String> {
 }
 
 /// Finds the optimal order of the waypoints in the pattern, to create the
-/// longest possible distance from any program
+/// longest possible distance for any program.
 ///
-/// We don't need to calculate any individual distances between any of the chars
-/// in the pattern, as we know that it's only repeating, and the longest
-/// distance is between two identical chars. So we can just reverse the whole
-/// pattern and put the last char first, as we start on that.
+/// The starting waypoint comes first, followed by the rest of the pattern in
+/// reverse.
 fn get_optimal_order(pattern: &str) -> String {
     let mut chars = pattern.chars();
     // Take the first character (consumes it)
@@ -138,11 +135,10 @@ fn get_optimal_order(pattern: &str) -> String {
     first.into_iter().chain(chars.rev()).collect()
 }
 
-/// Finds the frequencies of the chars in the input and returns a `HashMap`
-/// where the keys are the chars and the values are their frequencies
+/// Counts how many times each character appears in `program`.
 ///
 /// This is the same algorithm as in the `count_frequencies` function in
-/// day01.rs, except from the datatypes used.
+/// `day01.rs`, except for the datatypes used.
 fn count_frequencies(program: &str) -> HashMap<char, usize> {
     let mut frequencies = HashMap::new();
     for step in program.chars() {
