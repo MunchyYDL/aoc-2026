@@ -26,17 +26,17 @@ fn part1(program: &str) -> Result<usize, String> {
 
 /// Part 2 - Find the distance for the rearranged program
 fn part2(program: &str) -> Result<usize, String> {
-    traverse(PATTERN, rearrange(PATTERN, program).as_str())
+    let rearranged = rearrange(PATTERN, program)?;
+    traverse(PATTERN, &rearranged)
 }
 
-/// Returns the distance travelled when following `program` along the repeating
-/// `pattern`.
+/// Checks the `pattern` and `program` inputs for invalid data.
 ///
 /// # Errors
 ///
 /// Returns an error if `pattern` is empty, or if `program` contains a
 /// character that isn't in `pattern`.
-fn traverse(pattern: &str, program: &str) -> Result<usize, String> {
+fn validate(pattern: &str, program: &str) -> Result<(), String> {
     // Validate pattern
     if pattern.is_empty() {
         return Err("the pattern is empty".to_string());
@@ -48,6 +48,18 @@ fn traverse(pattern: &str, program: &str) -> Result<usize, String> {
             "the program contains a character that isn't in the pattern: {bad:?}"
         ));
     }
+
+    Ok(())
+}
+
+/// Returns the distance travelled when following `program` along the repeating
+/// `pattern`.
+///
+/// # Errors
+///
+/// See [`validate`].
+fn traverse(pattern: &str, program: &str) -> Result<usize, String> {
+    validate(pattern, program)?;
 
     // cycle() makes the pattern infinitely iterable
     let mut waypoints = pattern.chars().cycle();
@@ -88,14 +100,18 @@ fn traverse(pattern: &str, program: &str) -> Result<usize, String> {
 
 /// Returns a program that is rearranged to cover the longest distance possible,
 /// based on the distances in the pattern.
-fn rearrange(pattern: &str, program: &str) -> String {
-    let length = program.len();
+///
+/// # Errors
+///
+/// See [`validate`].
+fn rearrange(pattern: &str, program: &str) -> Result<String, String> {
+    validate(pattern, program)?;
 
     let optimal_order = get_optimal_order(pattern);
     let frequencies = count_frequencies(program);
 
     // Create the string with same length as program
-    let mut rearranged = String::with_capacity(length);
+    let mut rearranged = String::with_capacity(program.len());
 
     for char in optimal_order.chars() {
         if let Some(amount) = frequencies.get(&char) {
@@ -104,7 +120,7 @@ fn rearrange(pattern: &str, program: &str) -> String {
         }
     }
 
-    rearranged
+    Ok(rearranged)
 }
 
 /// Finds the optimal order of the waypoints in the pattern, to create the
@@ -140,6 +156,8 @@ mod test {
     // A made-up pattern, so the tests don't depend on the puzzle text.
     // Waypoints and their distances: a=0 b=1 c=2 a=3 b=4 c=5 a=6 ...
     const ABC: &str = "abc";
+
+    // --- Part 1 ---
 
     #[test]
     fn empty_pattern_is_an_error() {
@@ -179,6 +197,21 @@ mod test {
         assert_eq!(traverse(ABC, "cba"), Ok(6));
     }
 
+    // --- Part 2 ---
+
+    #[test]
+    fn rearrange_rejects_empty_pattern() {
+        assert_eq!(rearrange("", "a"), Err("the pattern is empty".to_string()));
+    }
+
+    #[test]
+    fn rearrange_rejects_unknown_characters() {
+        assert_eq!(
+            rearrange(ABC, "ax"),
+            Err("the program contains a character that isn't in the pattern: 'x'".to_string())
+        );
+    }
+
     // You can test several inputs either by generating a separate test for each
     // case with the test_case crate, or by looping through cases in a single
     // standard #[test].
@@ -199,7 +232,7 @@ mod test {
 
         for (program, distance, rearranged, rearranged_distance) in cases {
             assert_eq!(traverse(ABC, program), Ok(distance));
-            assert_eq!(rearrange(ABC, program), rearranged);
+            assert_eq!(rearrange(ABC, program).as_deref(), Ok(rearranged));
             assert_eq!(traverse(ABC, rearranged), Ok(rearranged_distance));
         }
     }

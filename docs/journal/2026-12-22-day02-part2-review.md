@@ -90,3 +90,46 @@ when you have time.
 2. **Fixes and refactoring, in a separate commit**, so that the history and this
    journal show each step: validation in `part2`, the idioms above, test names
    and spelling, and maybe `count_frequencies` in `src/lib.rs`.
+
+## Refactoring, step by step
+
+Part 2 was committed as `6248dd5` ("Solve day 2 part 2"). The fixes above are
+done in small steps after it.
+
+1. **Validation in part 2.** The two checks moved out of `traverse` into
+   `validate(pattern, program) -> Result<(), String>`. `traverse` and
+   `rearrange` both call it with `?`, `rearrange` returns
+   `Result<String, String>`, and `part2` uses `?` on it. The new test
+   `part2_rejects_unknown_characters` checks the exact error, and the tests are
+   grouped under `// --- Part 1 ---` and `// --- Part 2 ---` comments.
+   `rearrange("", "a")` now returns `Err("the pattern is empty")` instead of
+   panicking. All 11 tests pass, `cargo fmt --check` is clean, and Clippy only
+   reports the planned `let_and_return`.
+
+   Review notes:
+   - **`unwrap_or_default()` in the table-driven test hides errors.** If
+     `rearrange` returned an `Err`, it would become `""`, and the `("", 0, "",
+     0)` case would still pass. In a test it's better for an error to fail
+     loudly: `.unwrap()`, or compare the whole `Result` with
+     `assert_eq!(rearrange(ABC, program).as_deref(), Ok(rearranged))`.
+     `as_deref()` turns `Result<String, String>` into `Result<&str, &String>`,
+     so it can be compared with the `&str` from the table.
+   - **Doc comments:** `validate` has none yet, and `rearrange` now returns a
+     `Result`, so it should get an `# Errors` section like `traverse`. Both can
+     say "see `validate`" instead of repeating the rules.
+   - **A test for the empty pattern in part 2:**
+     `assert!(rearrange("", "a").is_err())` (or the exact error) shows the
+     panic is gone.
+   - In `part2` the input is now validated twice, once in `rearrange` and once
+     in `traverse`. That's fine: the checks are cheap, and each function stays
+     safe when it's called on its own.
+
+   **Follow-up, all done:** `validate` has a doc comment with the `# Errors`
+   rules, `traverse` and `rearrange` point to it, the table-driven test compares
+   with `.as_deref()`, and `let length` is gone. The `part2` test was replaced
+   by two `rearrange` tests (empty pattern, unknown character) that check the
+   exact errors, which test the cause instead of going through `part2`. 12 tests
+   pass, `cargo fmt --check` is clean, and Clippy still only reports
+   `let_and_return`. One tip: writing ``See [`validate`].`` instead of
+   `See validate` makes it an *intra-doc link*, which rust-analyzer and
+   `cargo doc` turn into a clickable link to the function.
