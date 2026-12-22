@@ -1,0 +1,92 @@
+# 2026-12-22 — Day 2 part 2 review
+
+Part 2 is solved and was accepted on the AoC site. The README's Progress table
+now has both stars for day 2, plus the new Rust topics. Claude reviewed the
+uncommitted changes to `src/bin/day02.rs`. The review covered structure and Rust
+idioms only, not how to solve the puzzle. All 10 tests pass, `cargo fmt --check`
+is clean, and Clippy reports one warning.
+
+New in part 2: `rearrange` builds a new program from `get_optimal_order` and
+`count_frequencies` (the same idea as Day 1's function, with `char` keys), and
+`part2` traverses the result. There's a table-driven test that loops over cases,
+with a comment explaining why it was chosen over the `test_case` crate.
+
+## Things to fix
+
+- **Part 2 skips the input validation.** `rearrange` only walks over the
+  pattern's characters, so a character that isn't in the pattern is silently
+  dropped, and the rearranged program then passes `traverse`'s checks.
+  `part2("rx")` returns `Ok(6)` instead of an error. An empty pattern is worse:
+  `pattern.len() - 1` underflows and `&pattern[0..1]` is out of range, so
+  `rearrange("", ...)` panics. Fix: move the two checks into a
+  `validate(pattern, program) -> Result<(), String>` that both `traverse` and
+  `rearrange` (now returning `Result<String, String>`) call, and use `?` in
+  `part2`. A test like `part2_rejects_unknown_characters` would catch it.
+- **The test examples come from the puzzle page again.** `test_rearange_program`
+  uses the real `PATTERN` with what look like the puzzle's example programs and
+  answers. Same fix as part 1: hand-written cases with `ABC`, whose expected
+  values can be worked out by hand.
+- **Clippy `let_and_return`** in `get_optimal_order`: return the expression
+  directly.
+
+## Idioms
+
+- **Byte slicing.** `&pattern[0..1]` and `&reversed[0..len - 1]` index *bytes*.
+  That works for ASCII but panics if a slice boundary falls inside a multi-byte
+  character, and on an empty string. An iterator version doesn't need indexes or
+  the intermediate `reversed` `String`:
+  `pattern.chars().take(1).chain(pattern.chars().skip(1).rev()).collect()`.
+  It returns `""` for an empty pattern instead of panicking.
+- **`char` as a variable name** shadows the name of the primitive type. It's
+  legal, but confusing to read; `c` or `waypoint` is clearer.
+- **Repeating a `char`.** `str::repeat(&char.to_string(), *amount)` allocates two
+  `String`s per character. `rearranged.extend(std::iter::repeat_n(c, amount))`
+  pushes the characters directly, and `if let Some(&amount)` takes the count out
+  of the reference so no `*` is needed. `let length` is only used once.
+- **`.as_str()`** in `part2`: `&rearrange(...)` does the same through deref
+  coercion (`&String` → `&str`).
+- **Doc comment on `get_optimal_order`:** "put the last char first" reads as if
+  it means the last character of the *pattern*. It's the pattern's first
+  character, which is also the last one of the reversed string. Saying "the
+  starting waypoint" avoids the ambiguity. The first line also needs a full stop,
+  as does `count_frequencies`'s.
+
+## Tests
+
+- **Table-driven test:** a good choice without extra crates. Downsides: the first
+  failing case stops the test, and the failure doesn't say which case it was.
+  Adding a message fixes the second:
+  `assert_eq!(rearrange(ABC, program), expected, "program {program:?}");`.
+- **`find_optimal_order`** asserts on `PATTERN` and on `.rev()`, which tests the
+  standard library rather than your code. `assert_eq!(get_optimal_order(ABC),
+  "acb")` is enough, plus an empty pattern once it no longer panics.
+- **`count_frequencies_of_steps_in_program`:** comparing with
+  `HashMap::from([...])` is the right approach. More precisely than "value
+  semantics": `HashMap`'s `==` checks for the same keys with equal values,
+  whatever the order.
+- **Names and spelling:** the `test_` prefix is redundant inside `mod test`.
+  Fixed before the first commit, along with the `rearanged` spellings: the test
+  is now `rearrange_program`.
+
+## Shared code
+
+`count_frequencies` now exists in day 1 and day 2, differing only in the key
+type. That's the point the README planned for a `src/lib.rs`. A generic version,
+`fn count_frequencies<T: Hash + Eq>(items: impl IntoIterator<Item = T>) ->
+HashMap<T, usize>`, would work for `&[i32]` (with `.iter().copied()`) and for
+`str::chars()`. It's optional, and a good lesson in generics and trait bounds
+when you have time.
+
+## Plan: two commits
+
+1. **Part 2 as it is, minus the puzzle examples.** The only change before the
+   first commit: `test_rearange_program` and
+   `count_frequencies_of_steps_in_program` use hand-written programs with `ABC`
+   instead of the puzzle page's examples. Each case lists the program, its
+   distance, the rearranged program and its distance, and every value can be
+   checked by hand against the `ABC` distances in the test module's comment
+   (a=0 b=1 c=2 a=3 ...). An empty program is one of the cases. Claude checked
+   the new cases against the current code: all 10 tests pass.
+2. **Fixes and refactoring, in a separate commit**, so that the history and this
+   journal show each step: validation in `part2`, the idioms above, test names
+   and spelling, and maybe `count_frequencies` in `src/lib.rs`.
