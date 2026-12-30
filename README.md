@@ -215,7 +215,7 @@ fn parse_input(input: &str) -> Vec<i32> {
 |-----|:------:|:------:|-------------|
 | [01](https://adventofcode.com/2026/day/1) |   ⭐   |   ⭐   | iterators (`lines`, `map`, `collect`, `product`), `HashMap` entry API, `sort_by_key` with `Reverse`, sorting in both directions, unit tests |
 | [02](https://adventofcode.com/2026/day/2) |   ⭐   |   ⭐   | `chars`, `cycle`, `take`, `rev`, collecting into a `String`, let chains, `cfg!(test)`, `Result` with `?` in `main`, `HashMap` entry API, table-driven tests |
-
+| [03](https://adventofcode.com/2026/day/3) |   ⭐   |        | structs and methods, `FromStr` and `parse`, `Display`, `chunk_by`, `flat_map`, `all`, generic functions, tuple destructuring |
 ## Development journal
 
 [`docs/journal/`](docs/journal/) records the project's decisions and changes as dated
